@@ -30,6 +30,16 @@
   .field-tag { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 11px; font-weight: 600; color: #fff; white-space: nowrap; }
   .source a { color: #2b6cb0; }
   .no-results { text-align: center; padding: 48px; color: #a0aec0; font-size: 16px; }
+  .table-scroll { overflow-x: auto; }
+  .filters-toggle { display: none; }
+  @media (max-width: 768px) {
+    body { overflow-x: hidden; }
+    header, main, .filters { padding-left: 16px; padding-right: 16px; }
+    header h1 { font-size: 20px; }
+    .filters-toggle { display: block; width: 100%; background: #1a1a2e; color: #fff; border: none; border-radius: 20px; padding: 10px 16px; font-size: 14px; font-weight: 600; cursor: pointer; margin-bottom: 10px; text-align: left; }
+    .filters.collapsed .checkbox-grid { display: none; }
+    table { min-width: 560px; }
+  }
 </style>
 </head>
 <body>
@@ -37,7 +47,7 @@
   <div><h1 id="pageTitle"></h1><p id="pageSub"></p></div>
   <div class="lang-switch"><button id="btnEn" class="active" onclick="setLang('en')">EN</button><button id="btnRu" onclick="setLang('ru')">RU</button></div>
 </header>
-<div class="filters"><div class="checkbox-grid" id="checkboxGrid"></div></div>
+<div class="filters collapsed"><button class="filters-toggle" id="filtersToggle" onclick="this.parentElement.classList.toggle('collapsed')">☰ Fields</button><div class="checkbox-grid" id="checkboxGrid"></div></div>
 <main id="timeline"></main>
 <footer style="padding: 16px 32px; color: #718096; font-size: 12px; text-align: center;">updated by <a href="https://t.me/tensorbanana" target="_blank" rel="noopener noreferrer">@tensorbanana</a> at 2026-12-26</footer>
 <script>
@@ -53,8 +63,8 @@ const FIELD_COLORS = {
   'Data Centers': '#2d3748', 'Cyber Security': '#4a5568', 'Job Market': '#b7791f', 'Conflicts': '#c53030'
 };
 const UI = {
-  en: { title: 'ASI 2040 Timeline', sub: 'Technological and societal milestones, 2025–2100.', noResults: 'No events to display. Check some fields above.', eventCol: 'Event', fieldCol: 'Field', commentCol: 'Comment', sourceCol: 'Source', undated: 'Undated' },
-  ru: { title: 'ASI 2040 Timeline', sub: 'Технологические и социальные вехи с 2025 по 2100 год.', noResults: 'Нет событий для отображения. Отметьте области выше.', eventCol: 'Событие', fieldCol: 'Область', commentCol: 'Комментарий', sourceCol: 'Источник', undated: 'Без даты' }
+  en: { title: 'ASI 2040 Timeline', sub: 'Technological and societal milestones, 2025–2100.', noResults: 'No events to display. Check some fields above.', eventCol: 'Event', fieldCol: 'Field', commentCol: 'Comment', sourceCol: 'Source', undated: 'Undated', filtersBtn: '☰ Fields' },
+  ru: { title: 'ASI 2040 Timeline', sub: 'Технологические и социальные вехи с 2025 по 2100 год.', noResults: 'Нет событий для отображения. Отметьте области выше.', eventCol: 'Событие', fieldCol: 'Область', commentCol: 'Комментарий', sourceCol: 'Источник', undated: 'Без даты', filtersBtn: '☰ Области' }
 };
 function setLang(lang) {
   LANG.current = lang;
@@ -62,6 +72,7 @@ function setLang(lang) {
   document.getElementById('btnRu').classList.toggle('active', lang === 'ru');
   document.getElementById('pageTitle').textContent = UI[lang].title;
   document.getElementById('pageSub').textContent = UI[lang].sub;
+  const ft = document.getElementById('filtersToggle'); if (ft) ft.textContent = UI[lang].filtersBtn;
   document.documentElement.lang = lang;
   buildCheckboxes();
   render();
@@ -121,7 +132,7 @@ function render() {
   let html = '';
   years.forEach(year => {
     html += '<div class="year-group"><h2 class="year-header">' + escapeHtml(year === 'Undated' ? ui.undated : year) + '</h2>';
-    html += '<table><thead><tr><th style="width:25%">' + ui.eventCol + '</th><th style="width:15%">' + ui.fieldCol + '</th><th>' + ui.commentCol + '</th><th style="width:12%">' + ui.sourceCol + '</th></tr></thead><tbody>';
+    html += '<div class="table-scroll"><table><thead><tr><th style="width:25%">' + ui.eventCol + '</th><th style="width:15%">' + ui.fieldCol + '</th><th>' + ui.commentCol + '</th><th style="width:12%">' + ui.sourceCol + '</th></tr></thead><tbody>';
     byYear[year].forEach(row => {
       const event = LANG.current === 'ru' ? row.prediction_ru : row.prediction_en;
       const field = LANG.current === 'ru' ? row.field_ru : row.field_en;
@@ -132,7 +143,7 @@ function render() {
       html += '<td class="comment">' + escapeHtml(comment) + '</td>';
       html += '<td class="source">' + sourceHtml(row) + '</td></tr>';
     });
-    html += '</tbody></table></div>';
+    html += '</tbody></table></div></div>';
   });
   container.innerHTML = html;
 }
