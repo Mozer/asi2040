@@ -38,7 +38,13 @@
     header h1 { font-size: 20px; }
     .filters-toggle { display: block; width: 100%; background: #1a1a2e; color: #fff; border: none; border-radius: 20px; padding: 10px 16px; font-size: 14px; font-weight: 600; cursor: pointer; margin-bottom: 10px; text-align: left; }
     .filters.collapsed .checkbox-grid { display: none; }
-    table { min-width: 560px; }
+    table { min-width: 480px; }
+    thead th:nth-child(1), tbody td:nth-child(1) { width: 31% !important; }
+    thead th:nth-child(2), tbody td:nth-child(2) { width: 10% !important; }
+    thead th:nth-child(4), tbody td:nth-child(4) { width: 9% !important; }
+    thead th, tbody td { padding: 8px 8px; }
+    .field-tag { white-space: normal; word-break: break-word; padding: 2px 7px; font-size: 10px; }
+    .source a { font-size: 12px; word-break: break-all; }
   }
 </style>
 </head>
